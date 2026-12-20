@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web dizajn - Test (15 pitanja)</title>
+    <style>
+        /* Osnovni reset i stilovi */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #2c3e50;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        /* Zaglavlje aplikacije */
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #1a1a2e);
+            color: #ffffff;
+            padding: 28px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.9rem;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        /* Traka sa tajmerom i brojačem odgovorenih pitanja */
+        .timer-section {
+            background: linear-gradient(135deg, #ffd700, #ffb347);
+            color: #2c3e50;
+            padding: 14px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .question-counter {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .timer {
+            font-size: 1.7rem;
+            font-weight: bold;
+            font-family: monospace;
+            background: #2c3e50;
+            color: #ffd700;
+            padding: 6px 20px;
+            border-radius: 50px;
+            letter-spacing: 1px;
+        }
+
+        /* Kontejner za pitanja */
+        .test-content {
+            padding: 30px;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            border: 1px solid #e0e0e0;
+            transition: all 0.25s ease;
+        }
+
+        .question-card.correct-highlight {
+            border-left: 6px solid #28a745;
+            background: #f4fbf6;
+        }
+
+        .question-card.incorrect-highlight {
+            border-left: 6px solid #dc3545;
+            background: #fdf5f6;
+        }
+
+        .question-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #ffffff;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .question-points {
+            background: rgba(255, 255, 255, 0.22);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .question-body {
+            padding: 20px;
+        }
+
+        .question-text {
+            background: #ffffff;
+            padding: 16px 18px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            border-left: 4px solid #667eea;
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #222;
+            font-weight: 500;
+        }
+
+        /* Lista opcija (radio dugmad) */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+            background: #ffffff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .option-item:hover {
+            background: #f0f4ff;
+            border-color: #a3b3f5;
+        }
+
+        .option-item.selected {
+            background: #eef2ff;
+            border-color: #667eea;
+        }
+
+        .option-item.correct-option {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .option-item.incorrect-option {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .option-item.disabled {
+            cursor: default;
+        }
+
+        .option-radio {
+            width: 19px;
+            height: 19px;
+            margin-right: 14px;
+            margin-top: 2px;
+            cursor: pointer;
+            accent-color: #667eea;
+            flex-shrink: 0;
+        }
+
+        .option-label {
+            font-weight: 700;
+            color: #667eea;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+
+        .option-text {
+            flex: 1;
+            font-size: 0.95rem;
+            color: #333;
+            line-height: 1.45;
+            word-break: break-word;
+        }
+
+        .code-inline {
+            font-family: Consolas, 'Courier New', monospace;
+            background: rgba(102, 126, 234, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.92em;
+        }
+
+        /* Povratna informacija ispod pitanja */
+        .feedback-indicator {
+            display: none;
+            margin-top: 14px;
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .feedback-indicator.correct {
+            display: block;
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .feedback-indicator.incorrect {
+            display: block;
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .explanation-text {
+            margin-top: 6px;
+            color: #2c3e50;
+            font-size: 0.88rem;
+        }
+
+        /* Dugmad na dnu */
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 24px 30px 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .btn {
+            padding: 13px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-finish {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: #ffffff;
+        }
+
+        .btn-finish:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(40, 167, 69, 0.35);
+        }
+
+        .btn-finish:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #6c757d, #495057);
+            color: #ffffff;
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(73, 80, 87, 0.35);
+        }
+
+        /* Kartica sa rezultatima */
+        .result-section {
+            display: none;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 32px 24px;
+            margin: 0 30px 30px;
+            border-radius: 16px;
+            text-align: center;
+            border: 2px solid #dee2e6;
+        }
+
+        .result-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 12px;
+        }
+
+        .result-metrics {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .metric-box {
+            background: #ffffff;
+            padding: 16px 28px;
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            min-width: 170px;
+        }
+
+        .metric-label {
+            font-size: 0.85rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .metric-value {
+            font-size: 2.3rem;
+            font-weight: 800;
+            color: #28a745;
+        }
+
+        .metric-value.percent {
+            color: #667eea;
+        }
+
+        .metric-value.grade {
+            color: #f39c12;
+        }
+
+        .result-feedback {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-top: 8px;
+        }
+
+        .time-expired {
+            background: #dc3545;
+            color: #ffffff;
+            text-align: center;
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            .header {
+                padding: 20px 16px;
+            }
+            .header h1 {
+                font-size: 1.45rem;
+            }
+            .timer-section {
+                padding: 12px 16px;
+                justify-content: center;
+                text-align: center;
+            }
+            .test-content {
+                padding: 16px;
+            }
+            .result-section {
+                margin: 0 16px 20px;
+                padding: 22px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Web dizajn - Test (15 pitanja)</h1>
+            <p>Svaki pokušaj nasumično bira 15 od ukupno 45 pitanja (40 iz pripreme i 5 pitanja iz testa: 163, 164, 168, 169 i 170). Redosled pitanja i odgovora se uvek menja.</p>
+        </div>
+
+        <div class="timer-section">
+            <div class="question-counter" id="questionCounter">Pitanja: 0 / 15</div>
+            <div class="timer">⏱️ <span id="timerDisplay">15:00</span></div>
+        </div>
+
+        <div class="test-content" id="testContent"></div>
+
+        <div class="result-section" id="resultSection">
+            <div class="result-title">Rezultat testa</div>
+            <div class="result-metrics">
+                <div class="metric-box">
+                    <div class="metric-label">Osvojeni poeni</div>
+                    <div class="metric-value" id="resultScore">0 / 15</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">Procenat uspešnosti</div>
+                    <div class="metric-value percent" id="resultPercent">0.0%</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">Ocena</div>
+                    <div class="metric-value grade" id="resultGrade">1</div>
+                </div>
+            </div>
+            <div class="result-feedback" id="resultFeedback"></div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-finish" id="finishBtn" onclick="finishTest()">✅ Završi test</button>
+            <button class="btn btn-reset" onclick="resetTest()">🔄 Resetuj test</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== OBAVEZNIH 5 PITANJA IZ test.html ====================
+        const mandatoryQuestions = [
+            {
+                id: 163,
+                text: "Koja je osnovna uloga CSS-a (Cascading Style Sheet)?",
+                options: [
+                    "Definiše strukturu i sadržaj stranice",
+                    "Definiše konkretan izgled elemenata stranice",
+                    "Definiše kojim jezikom veb server izvršava dinamičku veb stranicu",
+                    "Definiše protokol za pristup određenoj veb stranici"
+                ],
+                correct: 1,
+                explanation: "HTML definiše strukturu i sadržaj, dok CSS služi za definisanje izgleda (boje, fontovi, raspored) HTML elemenata."
+            },
+            {
+                id: 164,
+                text: "Kako se definišu selektori HTML elementa?",
+                options: [
+                    "Selektori se definišu isključivo na osnovu imena HTML elementa",
+                    "Selektori se definišu na osnovu imena elementa, naziva klase ili identifikatora elementa",
+                    "Selektori se definišu na osnovu atributa svakog HTML elementa",
+                    "Selektori se definišu korišćenjem ključne reči selector i atributa"
+                ],
+                correct: 1,
+                explanation: "U CSS-u elemente najčešće selektujemo po imenu taga (p), klasi (.klasa) ili jedinstvenom identifikatoru (#id)."
+            },
+            {
+                id: 168,
+                text: "Analizirajte HTML kod: <b><i>Maturski ispit</i></b>. Šta će biti prikazano?",
+                options: [
+                    "Tekst će biti samo podebljan",
+                    "Tekst će biti samo iskošen",
+                    "Tekst će biti podebljano i iskošeno",
+                    "Neće se primeniti nikakav efekat"
+                ],
+                correct: 2,
+                explanation: "Tag <b> podebljava tekst (bold), a tag <i> ga iskošava (italic). Njihovim ugnježdavanjem primenjuju se oba efekta."
+            },
+            {
+                id: 169,
+                text: "Koja linija koda uključuje eksternu CSS datoteku style.css?",
+                options: [
+                    '<style type="text/css">....</style>',
+                    '<link rel="stylesheet" type="text/css" href="style.css"/>',
+                    '<body style="background-color:red;"></body>',
+                    '<a href="style.css">CSS datoteka</a>'
+                ],
+                correct: 1,
+                explanation: "Eksterna CSS datoteka se uvek uključuje u <head> sekciju pomoću <link> taga sa atributima rel=\"stylesheet\" i href=\"style.css\"."
+            },
+            {
+                id: 170,
+                text: "Koji način uključivanja CSS stila je najpogodniji za održavanje?",
+                options: [
+                    "Eksterna CSS datoteka - External Style Sheet",
+                    "Interni CSS stil u head sekciji - Internal Style Sheet",
+                    "Inline style",
+                    "Ne postoji rešenje"
+                ],
+                correct: 0,
+                explanation: "Eksterni CSS je najpogodniji za održavanje jer izmena u jednom .css fajlu automatski menja stil na svim povezanim stranicama."
+            }
+        ];
+
+        // ==================== BAZA OD 40 PITANJA IZ Pitanja_za_pripremu.docx ====================
+        const poolQuestions = [
+            {
+                id: "P1",
+                text: "Kako se pravilno povezuje eksterna CSS datoteka pod nazivom style.css sa HTML dokumentom?",
+                options: [
+                    '<link rel="stylesheet" type="text/css" href="style.css">',
+                    '<style src="style.css" rel="stylesheet"></style>',
+                    '<script type="text/css" href="style.css"><\/script>',
+                    '<css link="stylesheet" src="style.css" />'
+                ],
+                correct: 0,
+                explanation: "Eksterni CSS se uvek povezuje pomoću samozatvarajućeg <link> taga unutar <head> sekcije. Atribut rel=\"stylesheet\" govori pregledaču da je reč o stilovima, a href navodi putanju."
+            },
+            {
+                id: "P2",
+                text: "Koji HTML tag se koristi za pisanje internog (internal) CSS-a?",
+                options: [
+                    "<style>",
+                    "<css>",
+                    "<script>",
+                    "<link>"
+                ],
+                correct: 0,
+                explanation: "Tag <style> služi za definisanje CSS pravila direktno unutar samog HTML dokumenta, bez potrebe za pravljenjem posebnog fajla."
+            },
+            {
+                id: "P3",
+                text: "U kom delu HTML dokumenta se po pravilu smešta interni CSS (<style> tag)?",
+                options: [
+                    "U <head> sekciji dokumenta",
+                    "Na samom kraju <body> sekcije dokumenta",
+                    "Unutar <footer> sekcije dokumenta",
+                    "Ispred početnog <html> taga"
+                ],
+                correct: 0,
+                explanation: "Stavljanje stilova u <head> omogućava pregledaču da učita izgled stranice pre nego što počne da iscrtava vidljivi sadržaj (<body>)."
+            },
+            {
+                id: "P4",
+                text: "Koji HTML atribut se koristi za definisanje linijskog (inline) CSS-a direktno na elementu?",
+                options: [
+                    "Atribut style",
+                    "Atribut class",
+                    "Atribut css",
+                    "Atribut design"
+                ],
+                correct: 0,
+                explanation: "Inline stil se dodaje direktno u početni tag HTML elementa pomoću atributa style (npr. <div style=\"color: red;\">)."
+            },
+            {
+                id: "P5",
+                text: "Koji od tri načina povezivanja CSS-a i HTML-a se najčešće upotrebljava u praksi?",
+                options: [
+                    "Eksterni (spoljašnji) CSS, jer jedan fajl stilizuje ceo sajt",
+                    "Interni CSS, jer se mora ponavljati na svakoj stranici sajta",
+                    "Linijski (inline) CSS, jer se piše direktno u svakom tagu",
+                    "Sva tri načina se podjednako koriste u velikim projektima"
+                ],
+                correct: 0,
+                explanation: "Eksterni CSS omogućava da jedan .css fajl stilizuje neograničen broj HTML stranica, olakšava održavanje i ubrzava učitavanje sajta."
+            },
+            {
+                id: "P6",
+                text: "Koja je ispravna osnovna CSS sintaksa za postavljanje crne boje teksta za ceo body element?",
+                options: [
+                    "body { color: black; }",
+                    "{ body; color: black; }",
+                    "body: color = black;",
+                    "{ body: color = black; }"
+                ],
+                correct: 0,
+                explanation: "Svako CSS pravilo sastoji se od selektora (body), vitičastih zagrada { }, svojstva (color), dvotačke :, vrednosti (black) i tačka-zareza ;."
+            },
+            {
+                id: "P7",
+                text: "Koji su načini za postavljanje CSS-a na web stranicu (pored eksternog)?",
+                options: [
+                    "Interni (internal) i linijski (inline) CSS",
+                    "Globalni (global) i lokalni (local) CSS",
+                    "Serverski (server) i klijentski (client) CSS",
+                    "Statički (static) i dinamički (dynamic) CSS"
+                ],
+                correct: 0,
+                explanation: "Postoje ukupno tri načina povezivanja CSS-a i HTML-a: eksterni (poseban fajl), interni (tag <style> u <head>) i inline (atribut style)."
+            },
+            {
+                id: "P8",
+                text: "Koji inline CSS primer menja boju sadržaja jednog div taga u plavu?",
+                options: [
+                    '<div style="color: blue;">Tekst</div>',
+                    '<div css="text-color: blue;">Tekst</div>',
+                    '<div {color: blue;}>Tekst</div>',
+                    '<div style="blue: color;">Tekst</div>'
+                ],
+                correct: 0,
+                explanation: "Kod inline CSS-a ne koristimo selektor ni vitičaste zagrade, već direktno unosimo deklaraciju svojstvo: vrednost; unutar style atributa."
+            },
+            {
+                id: "P9",
+                text: "Kako u CSS-u selektujemo sve h1 elemente na stranici?",
+                options: [
+                    "h1 { }",
+                    ".h1 { }",
+                    "#h1 { }",
+                    "<h1> { }"
+                ],
+                correct: 0,
+                explanation: "Ovo je element (tag) selektor. Navodi se samo ime HTML taga bez znakova < >, tačke ili tarabe."
+            },
+            {
+                id: "P10",
+                text: "Kako u CSS-u selektujemo sve h3 elemente?",
+                options: [
+                    "h3 { }",
+                    ".h3 { }",
+                    "#h3 { }",
+                    "<h3> { }"
+                ],
+                correct: 0,
+                explanation: "Svi standardni HTML elementi (kao što su h1, h3, p, div) selektuju se navođenjem isključivo njihovog naziva."
+            },
+            {
+                id: "P11",
+                text: "Kako selektujemo HTML element koji ima atribut id=\"ime\"?",
+                options: [
+                    "#ime { }",
+                    ".ime { }",
+                    "ime { }",
+                    "id.ime { }"
+                ],
+                correct: 0,
+                explanation: "Za selektovanje po jedinstvenom identifikatoru (id) u CSS-u se uvek koristi simbol tarabe (#) ispred naziva ID-a."
+            },
+            {
+                id: "P12",
+                text: "Kako selektujemo HTML element koji ima atribut id=\"demo\"?",
+                options: [
+                    "#demo { }",
+                    ".demo { }",
+                    "*demo { }",
+                    "demo { }"
+                ],
+                correct: 0,
+                explanation: "Prefiks # označava da CSS pravilo traži element čiji je id atribut jednak vrednosti \"demo\"."
+            },
+            {
+                id: "P13",
+                text: "Kako selektujemo HTML elemente koji imaju atribut class=\"ime\"?",
+                options: [
+                    ".ime { }",
+                    "#ime { }",
+                    "ime { }",
+                    "class.ime { }"
+                ],
+                correct: 0,
+                explanation: "Za selektovanje po klasi (class) u CSS-u se uvek koristi tačka (.) ispred naziva klase."
+            },
+            {
+                id: "P14",
+                text: "Kako selektujemo element sa oznakom class=\"demo\"?",
+                options: [
+                    ".demo { }",
+                    "#demo { }",
+                    "*demo { }",
+                    "demo { }"
+                ],
+                correct: 0,
+                explanation: "Tačka ispred reči demo označava da se stil primenjuje na sve elemente kojima je dodeljena klasa demo."
+            },
+            {
+                id: "P15",
+                text: "Od četiri h1 naslova na stranici, samo dva imaju class=\"naslov\". Koji selektor treba napisati umesto crte u ____ { text-decoration: underline; } da bi samo ta dva naslova bila podvučena?",
+                options: [
+                    "h1.naslov",
+                    "h1#naslov",
+                    "h1 naslov",
+                    "#h1.naslov"
+                ],
+                correct: 0,
+                explanation: "Zapis h1.naslov je kombinovani selektor koji gađa isključivo h1 tagove koji ujedno poseduju klasu naslov."
+            },
+            {
+                id: "P16",
+                text: "Kakav efekat ima sledeći CSS zapis: .paragraf { color: blue; }?",
+                options: [
+                    "Svi HTML elementi koji imaju dodeljenu klasu paragraf dobiće plavu boju teksta",
+                    "Svi <p> tagovi na stranici dobiće plavu boju teksta bez obzira na klasu",
+                    "Samo element koji ima atribut id=\"paragraf\" dobiće plavu boju teksta",
+                    "Svi elementi na stranici dobiće plavu boju pozadine umesto boje teksta"
+                ],
+                correct: 0,
+                explanation: "Pošto postoji tačka ispred naziva, pravilo se odnosi na bilo koji HTML element koji sadrži class=\"paragraf\"."
+            },
+            {
+                id: "P17",
+                text: "Koja je razlika između klasa (class) i ID atributa (id)?",
+                options: [
+                    "Klasa može da se koristi na više elemenata, dok je ID jedinstven na stranici",
+                    "ID može da se koristi na više elemenata, dok je klasa jedinstvena na stranici",
+                    "Klasa se koristi samo za tekst, dok se ID koristi isključivo za slike i tabele",
+                    "Ne postoji funkcionalna razlika, oba atributa imaju identičnu ulogu u CSS-u"
+                ],
+                correct: 0,
+                explanation: "Klasa omogućava ponovnu upotrebu istog stila na više elemenata, dok ID identifikuje jedan jedinstveni element na stranici."
+            },
+            {
+                id: "P18",
+                text: "Kojom bojom će biti prikazan naslov h1 ako je primenjen sledeći stil: h1 { font-size: 20px; } h2 { color: red; } p { font-size: 14px; color: blue; }?",
+                options: [
+                    "Podrazumevanom bojom pregledača (najčešće crnom)",
+                    "Crvenom bojom, jer je h2 definisan crvenom bojom",
+                    "Plavom bojom, jer je pasus definisan plavom bojom",
+                    "Naslov h1 uopšte neće biti prikazan na stranici"
+                ],
+                correct: 0,
+                explanation: "Za selektor h1 definisana je samo veličina fonta (font-size), dok boja (color) nije navedena, pa zadržava podrazumevanu boju."
+            },
+            {
+                id: "P19",
+                text: "Šta će se desiti sa sadržajem <p> taga ako se primeni stil p { font-size: 14px; color: blue; }?",
+                options: [
+                    "Tekst unutar svih pasusa biće veličine 14 piksela i plave boje",
+                    "Samo prvi pasus na stranici biće veličine 14 piksela i plave boje",
+                    "Tekst unutar svih naslova biće veličine 14 piksela i plave boje",
+                    "Pozadina svih pasusa biće plave boje, a tekst podrazumevane veličine"
+                ],
+                correct: 0,
+                explanation: "Deklaracije unutar selektora p menjaju i veličinu fonta i boju teksta za sve pasuse na stranici."
+            },
+            {
+                id: "P20",
+                text: "Koji način selektovanja je najbolji za stilizovanje grupe elemenata koji dele isti vizuelni stil, ali nisu nužno isti HTML tagovi?",
+                options: [
+                    "Selektor klase (.naziv-klase)",
+                    "Selektor identifikatora (#naziv-id)",
+                    "Selektor taga (naziv-taga)",
+                    "Univerzalni selektor (*)"
+                ],
+                correct: 0,
+                explanation: "Istu klasu možemo dodeliti različitim HTML tagovima (npr. <p>, <div>, <span>) i svi će dobiti identičan izgled."
+            },
+            {
+                id: "P21",
+                text: "Koje CSS svojstvo se koristi za promenu boje teksta?",
+                options: [
+                    "color",
+                    "text-color",
+                    "font-color",
+                    "background-color"
+                ],
+                correct: 0,
+                explanation: "U CSS-u ne postoji svojstvo text-color ili font-color. Boja samog teksta se uvek definiše svojstvom color."
+            },
+            {
+                id: "P22",
+                text: "Koje CSS svojstvo menja boju pozadine elementa ili cele web stranice?",
+                options: [
+                    "background-color",
+                    "bgcolor",
+                    "color",
+                    "back-color"
+                ],
+                correct: 0,
+                explanation: "Svojstvo background-color postavlja jednobojnu pozadinu iza sadržaja i paddinga datog elementa."
+            },
+            {
+                id: "P23",
+                text: "Koje CSS svojstvo se koristi za promenu veličine fonta (teksta)?",
+                options: [
+                    "font-size",
+                    "text-size",
+                    "font-style",
+                    "font-weight"
+                ],
+                correct: 0,
+                explanation: "Veličina slova se kontroliše svojstvom font-size (najčešće u jedinicama kao što su px, em, rem ili %)."
+            },
+            {
+                id: "P24",
+                text: "Koje CSS svojstvo menja \"debljinu\" fonta (npr. podebljavanje teksta)?",
+                options: [
+                    "font-weight",
+                    "font-family",
+                    "font-style",
+                    "text-bold"
+                ],
+                correct: 0,
+                explanation: "Svojstvo font-weight određuje koliko će slova biti podebljana (npr. bold, normal ili vrednosti od 100 do 900)."
+            },
+            {
+                id: "P25",
+                text: "Kako u CSS-u pravilno podebljati (boldovati) sve <p> elemente?",
+                options: [
+                    "p { font-weight: bold; }",
+                    "p { text-size: bold; }",
+                    "p { font-size: bold; }",
+                    "p { font-style: bold; }"
+                ],
+                correct: 0,
+                explanation: "Za podebljavanje teksta koristi se svojstvo font-weight sa vrednošću bold."
+            },
+            {
+                id: "P26",
+                text: "Čemu služi svojstvo text-decoration: underline;?",
+                options: [
+                    "Podvlači tekst linijom ispod slova",
+                    "Precrtava tekst linijom kroz sredinu slova",
+                    "Pretvara sva slova u velika slova",
+                    "Postavlja liniju iznad celog teksta"
+                ],
+                correct: 0,
+                explanation: "Svojstvo text-decoration kontroliše linije na tekstu (underline – podvučeno, line-through – precrtano, none – bez linije)."
+            },
+            {
+                id: "P27",
+                text: "Pomoću kog CSS svojstva možemo nekom HTML elementu postaviti sliku kao pozadinu?",
+                options: [
+                    "background-image",
+                    "image-src",
+                    "background-src",
+                    "img-background"
+                ],
+                correct: 0,
+                explanation: "Sintaksa je background-image: url(\"putanja/do/slike.jpg\"); čime slika postaje pozadina iza sadržaja elementa."
+            },
+            {
+                id: "P28",
+                text: "Koji su osnovni delovi CSS Box modela idući od unutrašnjosti ka spoljašnjosti?",
+                options: [
+                    "Sadržaj (Content) → Padding → Border → Margin",
+                    "Margin → Border → Padding → Sadržaj (Content)",
+                    "Sadržaj (Content) → Border → Padding → Margin",
+                    "Sadržaj (Content) → Margin → Padding → Border"
+                ],
+                correct: 0,
+                explanation: "Svaki HTML element se u CSS-u posmatra kao pravougaona kutija: Content → Padding → Border → Margin."
+            },
+            {
+                id: "P29",
+                text: "Koje CSS svojstvo treba koristiti kada želimo da HTML elemente odmaknemo jedne od drugih?",
+                options: [
+                    "margin",
+                    "padding",
+                    "border",
+                    "background-size"
+                ],
+                correct: 0,
+                explanation: "Margina pravi transparentan prazan prostor izvan okvira elementa i time ga udaljava od susednih elemenata."
+            },
+            {
+                id: "P30",
+                text: "Koje CSS svojstvo treba koristiti kada želimo da odmaknemo sadržaj elementa od njegove unutrašnje ivice (okvira)?",
+                options: [
+                    "padding",
+                    "margin",
+                    "border",
+                    "text-indent"
+                ],
+                correct: 0,
+                explanation: "Padding pravi prazan prostor unutar samog elementa, između sadržaja (npr. teksta) i njegovog okvira (border-a)."
+            },
+            {
+                id: "P31",
+                text: "Kako tačno glasi skraćeni zapis za margine ako je dato: gornja = 10px, donja = 2px, leva = 4px, desna = 25px?",
+                options: [
+                    "margin: 10px 25px 2px 4px;",
+                    "margin: 10px 2px 4px 25px;",
+                    "margin: 10px 4px 2px 25px;",
+                    "margin: 25px 10px 4px 2px;"
+                ],
+                correct: 0,
+                explanation: "Kod skraćenog zapisa sa četiri vrednosti poštuje se smer kazaljke na satu: gore (10px) → desno (25px) → dole (2px) → levo (4px)."
+            },
+            {
+                id: "P32",
+                text: "Kako tačno glasi skraćeni zapis za margine ako je dato: leva = 5px, donja = 20px, gornja = 14px, desna = 10px?",
+                options: [
+                    "margin: 14px 10px 20px 5px;",
+                    "margin: 5px 20px 14px 10px;",
+                    "margin: 14px 5px 20px 10px;",
+                    "margin: 10px 14px 5px 20px;"
+                ],
+                correct: 0,
+                explanation: "Pošto je redosled uvek gore – desno – dole – levo, dobijamo tačan zapis margin: 14px 10px 20px 5px;."
+            },
+            {
+                id: "P33",
+                text: "Kako se ispravno definiše širina okvira ako je dato: top = 10px, bottom = 5px, left = 20px, right = 1px?",
+                options: [
+                    "border-width: 10px 1px 5px 20px;",
+                    "border-width: 10px 20px 5px 1px;",
+                    "border-width: 10px 5px 20px 1px;",
+                    "border-width: 1px 10px 20px 5px;"
+                ],
+                correct: 0,
+                explanation: "I za border-width važi pravilo kazaljke na satu: gore (10px), desno (1px), dole (5px), levo (20px)."
+            },
+            {
+                id: "P34",
+                text: "Kako se ispravno definiše širina okvira ako je dato: top = 10px, bottom = 20px, left = 1px, right = 5px?",
+                options: [
+                    "border-width: 10px 5px 20px 1px;",
+                    "border-width: 10px 1px 20px 5px;",
+                    "border-width: 10px 20px 1px 5px;",
+                    "border-width: 5px 10px 1px 20px;"
+                ],
+                correct: 0,
+                explanation: "Poštujući redosled gore – desno – dole – levo, dobijamo border-width: 10px 5px 20px 1px;."
+            },
+            {
+                id: "P35",
+                text: "Da li prilikom korišćenja svojstva padding smemo da koristimo negativne vrednosti?",
+                options: [
+                    "Ne, najmanja dozvoljena vrednost je 0",
+                    "Da, negativne vrednosti su uvek dozvoljene",
+                    "Da, ali samo ako element ima zadat border",
+                    "Da, ali samo za gornji i donji padding"
+                ],
+                correct: 0,
+                explanation: "Padding predstavlja unutrašnji prostor elementa i po CSS standardu ne može biti manji od 0 (negativne vrednosti važe samo za margin)."
+            },
+            {
+                id: "P36",
+                text: "Da li prilikom korišćenja svojstva border-width smemo da koristimo negativne vrednosti?",
+                options: [
+                    "Ne, debljina okvira ne može biti negativna",
+                    "Da, negativna debljina okreće okvir ka unutra",
+                    "Da, ali samo kod isprekidanog (dotted) okvira",
+                    "Da, do najviše -10px za svaki HTML element"
+                ],
+                correct: 0,
+                explanation: "Debljina linije okvira fizički ne može biti negativna; najmanja dozvoljena vrednost je 0 (bez okvira)."
+            },
+            {
+                id: "P37",
+                text: "Kakav efekat daje sledeći CSS zapis: border-top: 3px dotted red;?",
+                options: [
+                    "Postavlja tačkastu crvenu liniju debljine 3px samo na gornjoj ivici",
+                    "Postavlja punu crvenu liniju debljine 3px na sve četiri ivice",
+                    "Postavlja isprekidanu crvenu liniju debljine 3px samo na donjoj ivici",
+                    "Postavlja tačkastu crvenu liniju debljine 3px sa leve i desne strane"
+                ],
+                correct: 0,
+                explanation: "border-top prima tri vrednosti: debljinu (3px), stil linije (dotted = tačkasta) i boju (red = crvena)."
+            },
+            {
+                id: "P38",
+                text: "Kakav efekat daje sledeći CSS zapis: border-top: 2px solid red;?",
+                options: [
+                    "Postavlja punu (neprekidnu) crvenu liniju debljine 2px samo na gornjoj ivici",
+                    "Postavlja tačkastu crvenu liniju debljine 2px samo na gornjoj ivici",
+                    "Postavlja punu crvenu liniju debljine 2px oko celog elementa",
+                    "Postavlja duplu crvenu liniju debljine 2px samo na donjoj ivici"
+                ],
+                correct: 0,
+                explanation: "Ključna reč solid označava punu, kontinuiranu liniju, a svojstvo border-top je primenjuje samo na gornju ivicu."
+            },
+            {
+                id: "P39",
+                text: "Neka je visina sadržaja elementa 100px. Ako se primeni margin: 7px; padding: 10px; border: 3px;, kolika je ukupna vizuelna visina samog okvira elementa (bez margine)?",
+                options: [
+                    "126px (a sa marginom 140px)",
+                    "113px (a sa marginom 120px)",
+                    "100px (a sa marginom 114px)",
+                    "140px (a sa marginom 154px)"
+                ],
+                correct: 0,
+                explanation: "Content (100px) + padding gore i dole (10px + 10px = 20px) + border gore i dole (3px + 3px = 6px) = 126px. Sa marginom (7px + 7px) to je 140px."
+            },
+            {
+                id: "P40",
+                text: "Neka je visina sadržaja elementa 90px. Ako se primeni margin: 8px; padding: 15px; border: 5px;, kolika je ukupna visina samog okvira elementa (bez margine)?",
+                options: [
+                    "130px (a sa marginom 146px)",
+                    "110px (a sa marginom 118px)",
+                    "120px (a sa marginom 136px)",
+                    "146px (a sa marginom 162px)"
+                ],
+                correct: 0,
+                explanation: "Content (90px) + padding gore i dole (15px + 15px = 30px) + border gore i dole (5px + 5px = 10px) = 130px. Sa marginom (8px + 8px) to je 146px."
+            }
+        ];
+
+        // Stanje aplikacije
+        let currentQuestions = [];
+        let userAnswers = {};
+        let timeLeft = 15 * 60;
+        let timerInterval = null;
+        let testFinished = false;
+
+        // Bezbedno prikazivanje HTML tagova kao običnog teksta
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        // Fisher-Yates algoritam za mešanje niza
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Generisanje 20 pitanja: 15 nasumičnih iz baze od 40 + 5 obaveznih iz test.html
+        // Generisanje 15 nasumičnih pitanja iz jedinstvenog skupa od 45 pitanja (40 + 5)
+        function buildTestQuestions() {
+            const allQuestions = [...poolQuestions, ...mandatoryQuestions];
+            const selected = shuffleArray(allQuestions).slice(0, 15);
+
+            // Promešaj i 4 ponuđene opcije unutar svakog pitanja
+            return selected.map((q) => {
+                const optionObjects = q.options.map((text, index) => ({
+                    text,
+                    isCorrect: index === q.correct
+                }));
+                const shuffledOptions = shuffleArray(optionObjects);
+                return {
+                    ...q,
+                    options: shuffledOptions
+                };
+            });
+        }
+
+        // Ažuriranje brojača odgovorenih pitanja
+        function updateCounter() {
+            const answeredCount = Object.keys(userAnswers).length;
+            document.getElementById("questionCounter").textContent = `Pitanja: ${answeredCount} / 15`;
+        }
+
+        // Iscrtavanje svih 15 pitanja na stranici
+        function renderQuestions() {
+            currentQuestions = buildTestQuestions();
+            userAnswers = {};
+            updateCounter();
+
+            const container = document.getElementById("testContent");
+            const letters = ["A", "B", "C", "D"];
+            let html = "";
+
+            currentQuestions.forEach((q, qIdx) => {
+                const isFromOldTest = typeof q.id === "number";
+                const badgeText = isFromOldTest ? `Pitanje ${qIdx + 1} / 15 (ID: ${q.id})` : `Pitanje ${qIdx + 1} / 15`;
+
+                html += `
+                    <div class="question-card" id="card-${qIdx}">
+                        <div class="question-header">
+                            <span>${badgeText}</span>
+                            <span class="question-points">1 poen</span>
+                        </div>
+                        <div class="question-body">
+                            <div class="question-text">${escapeHtml(q.text)}</div>
+                            <div class="options-list">
+                `;
+
+                q.options.forEach((opt, optIdx) => {
+                    html += `
+                                <div class="option-item" id="opt-item-${qIdx}-${optIdx}" onclick="selectOption(${qIdx}, ${optIdx})">
+                                    <input
+                                        type="radio"
+                                        class="option-radio"
+                                        name="question-${qIdx}"
+                                        id="radio-${qIdx}-${optIdx}"
+                                        value="${optIdx}"
+                                        onclick="event.stopPropagation(); selectOption(${qIdx}, ${optIdx});"
+                                    >
+                                    <span class="option-label">${letters[optIdx]}.</span>
+                                    <span class="option-text">${escapeHtml(opt.text)}</span>
+                                </div>
+                    `;
+                });
+
+                html += `
+                            </div>
+                            <div class="feedback-indicator" id="feedback-${qIdx}"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Odabir odgovora klikom bilo gde na red opcije ili radio dugme
+        function selectOption(qIdx, optIdx) {
+            if (testFinished) return;
+
+            userAnswers[qIdx] = optIdx;
+            const radio = document.getElementById(`radio-${qIdx}-${optIdx}`);
+            if (radio) radio.checked = true;
+
+            for (let i = 0; i < 4; i++) {
+                const item = document.getElementById(`opt-item-${qIdx}-${i}`);
+                if (item) {
+                    item.classList.toggle("selected", i === optIdx);
+                }
+            }
+
+            updateCounter();
+        }
+
+        // Završetak testa, bodovanje i prikaz rezultata
+        function finishTest(autoSubmitted = false) {
+            if (testFinished) return;
+            testFinished = true;
+
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+
+            const finishBtn = document.getElementById("finishBtn");
+            finishBtn.disabled = true;
+
+            if (autoSubmitted) {
+                const content = document.getElementById("testContent");
+                const expiredBanner = document.createElement("div");
+                expiredBanner.className = "time-expired";
+                expiredBanner.textContent = "⏰ Vreme je isteklo! Test je automatski završen i bodovan.";
+                content.insertBefore(expiredBanner, content.firstChild);
+            }
+
+            const letters = ["A", "B", "C", "D"];
+            let score = 0;
+
+            currentQuestions.forEach((q, qIdx) => {
+                const selectedIdx = userAnswers[qIdx];
+                const correctIdx = q.options.findIndex((o) => o.isCorrect);
+                const card = document.getElementById(`card-${qIdx}`);
+                const feedback = document.getElementById(`feedback-${qIdx}`);
+
+                for (let i = 0; i < 4; i++) {
+                    const item = document.getElementById(`opt-item-${qIdx}-${i}`);
+                    const radio = document.getElementById(`radio-${qIdx}-${i}`);
+                    if (radio) radio.disabled = true;
+                    if (item) {
+                        item.classList.add("disabled");
+                        if (i === correctIdx) {
+                            item.classList.add("correct-option");
+                        } else if (i === selectedIdx && selectedIdx !== correctIdx) {
+                            item.classList.add("incorrect-option");
+                        }
+                    }
+                }
+
+                if (selectedIdx === correctIdx) {
+                    score++;
+                    card.classList.add("correct-highlight");
+                    feedback.className = "feedback-indicator correct";
+                    feedback.innerHTML = `
+                        <strong>✅ Tačno! (+1 poen)</strong>
+                        <div class="explanation-text"><strong>Obrazloženje:</strong> ${escapeHtml(q.explanation)}</div>
+                    `;
+                } else {
+                    card.classList.add("incorrect-highlight");
+                    feedback.className = "feedback-indicator incorrect";
+                    const correctText = escapeHtml(q.options[correctIdx].text);
+                    const statusText = selectedIdx === undefined
+                        ? "❌ Niste odgovorili na ovo pitanje (0 poena)."
+                        : "❌ Netačan odgovor (0 poena).";
+                    feedback.innerHTML = `
+                        <strong>${statusText}</strong><br>
+                        Tačan odgovor je: <strong>${letters[correctIdx]}. ${correctText}</strong>
+                        <div class="explanation-text"><strong>Obrazloženje:</strong> ${escapeHtml(q.explanation)}</div>
+                    `;
+                }
+            });
+
+            const total = currentQuestions.length;
+            const exactPercentage = (score / total) * 100;
+            const percentageText = exactPercentage.toFixed(1) + "%";
+
+            let grade = 1;
+            let gradeLabel = "Nedovoljan (1)";
+            let gradeColor = "#dc3545";
+            let feedbackMessage = "📖 Potrebno je više vežbe. Pregledajte obrazloženja i pokušajte ponovo.";
+
+            if (exactPercentage >= 85) {
+                grade = 5;
+                gradeLabel = "Odličan (5)";
+                gradeColor = "#28a745";
+                feedbackMessage = "🏆 Odličan rezultat! Izvanredno poznavanje HTML-a i CSS-a.";
+            } else if (exactPercentage >= 75) {
+                grade = 4;
+                gradeLabel = "Vrlo dobar (4)";
+                gradeColor = "#20c997";
+                feedbackMessage = "👏 Vrlo dobar rezultat! Veoma solidno znanje.";
+            } else if (exactPercentage >= 65) {
+                grade = 3;
+                gradeLabel = "Dobar (3)";
+                gradeColor = "#667eea";
+                feedbackMessage = "👍 Dobar rezultat! Ima još malo prostora za napredak.";
+            } else if (exactPercentage >= 50) {
+                grade = 2;
+                gradeLabel = "Dovoljan (2)";
+                gradeColor = "#f39c12";
+                feedbackMessage = "📚 Dovoljan rezultat. Preporučuje se dodatno ponavljanje gradiva.";
+            }
+
+            document.getElementById("resultScore").textContent = `${score} / ${total}`;
+            document.getElementById("resultPercent").textContent = percentageText;
+            const gradeEl = document.getElementById("resultGrade");
+            gradeEl.textContent = grade;
+            gradeEl.style.color = gradeColor;
+
+            document.getElementById("resultFeedback").textContent = `Ocena: ${gradeLabel} — ${feedbackMessage}`;
+
+            const resultSection = document.getElementById("resultSection");
+            resultSection.style.display = "block";
+            resultSection.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        // Pokretanje odbrojavanja od 15:00
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timeLeft = 15 * 60;
+
+            const display = document.getElementById("timerDisplay");
+            display.textContent = "15:00";
+            display.style.color = "#ffd700";
+
+            timerInterval = setInterval(() => {
+                if (testFinished) return;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    display.textContent = "00:00";
+                    finishTest(true);
+                    return;
+                }
+
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                display.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+
+                if (timeLeft <= 60) {
+                    display.style.color = "#ff5c6c";
+                }
+            }, 1000);
+        }
+
+        // Resetovanje i generisanje novog promešanog testa
+        function resetTest() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            testFinished = false;
+            document.getElementById("finishBtn").disabled = false;
+            document.getElementById("resultSection").style.display = "none";
+            renderQuestions();
+            startTimer();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // Inicijalno pokretanje
+        window.onload = function () {
+            renderQuestions();
+            startTimer();
+        };
+    </script>
+</body>
+</html>
