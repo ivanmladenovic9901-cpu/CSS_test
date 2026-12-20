@@ -395,12 +395,12 @@
     <div class="container">
         <div class="header">
             <h1>📋 Web dizajn - Test (15 pitanja)</h1>
-            <p>Svaki pokušaj nasumično bira 15 od ukupno 45 pitanja (40 iz pripreme i 5 pitanja iz testa: 163, 164, 168, 169 i 170). Redosled pitanja i odgovora se uvek menja.</p>
+            <p>Svaki pokušaj nasumično bira 15 od ukupno 45 pitanja </p>
         </div>
 
         <div class="timer-section">
             <div class="question-counter" id="questionCounter">Pitanja: 0 / 15</div>
-            <div class="timer">⏱️ <span id="timerDisplay">15:00</span></div>
+            <div class="timer">⏱️ <span id="timerDisplay">9:00</span></div>
         </div>
 
         <div class="test-content" id="testContent"></div>
@@ -982,7 +982,7 @@
         // Stanje aplikacije
         let currentQuestions = [];
         let userAnswers = {};
-        let timeLeft = 15 * 60;
+        let timeLeft = 9 * 60;
         let timerInterval = null;
         let testFinished = false;
 
@@ -1217,10 +1217,10 @@
         // Pokretanje odbrojavanja od 15:00
         function startTimer() {
             if (timerInterval) clearInterval(timerInterval);
-            timeLeft = 15 * 60;
+            timeLeft = 9 * 60;
 
             const display = document.getElementById("timerDisplay");
-            display.textContent = "15:00";
+            display.textContent = "9:00";
             display.style.color = "#ffd700";
 
             timerInterval = setInterval(() => {
